@@ -35,6 +35,9 @@ jobs:
             echo "No KEYSTORE_BASE64 secret set; using default signing config"
           fi
 
+      - name: Download Bootstraps
+        run: ./gradlew :app:downloadBootstraps --no-daemon
+
       - name: Build Release APK (arm64-v8a + R8)
         run: ./gradlew :app:assembleRelease --no-daemon
 
