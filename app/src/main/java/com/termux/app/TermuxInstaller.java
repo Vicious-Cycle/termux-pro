@@ -218,6 +218,23 @@ final class TermuxInstaller {
 
                     Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
 
+                    // Exclude docs, man pages, and info files to save 30-50% storage
+                    try {
+                        File dpkgCfgDir = new File(TERMUX_PREFIX_DIR_PATH + "/etc/dpkg/dpkg.cfg.d");
+                        if (dpkgCfgDir.exists() || dpkgCfgDir.mkdirs()) {
+                            File nodocFile = new File(dpkgCfgDir, "01_nodoc");
+                            try (FileOutputStream fos = new FileOutputStream(nodocFile)) {
+                                String nodocContent =
+                                    "path-exclude=" + TERMUX_PREFIX_DIR_PATH + "/share/doc/*\n" +
+                                    "path-exclude=" + TERMUX_PREFIX_DIR_PATH + "/share/man/*\n" +
+                                    "path-exclude=" + TERMUX_PREFIX_DIR_PATH + "/share/info/*\n";
+                                fos.write(nodocContent.getBytes());
+                            }
+                        }
+                    } catch (Exception e) {
+                        Logger.logStackTraceWithMessage(LOG_TAG, "Failed to write dpkg 01_nodoc config", e);
+                    }
+
                     // Recreate env file since termux prefix was wiped earlier
                     TermuxShellEnvironment.writeEnvironmentToFile(activity);
 

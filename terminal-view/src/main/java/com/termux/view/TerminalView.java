@@ -495,9 +495,27 @@ public final class TerminalView extends View {
 
         mEmulator.clearScrollCounter();
 
-        invalidate();
+        long now = android.os.SystemClock.uptimeMillis();
+        long elapsed = now - mLastInvalidateTimeMs;
+        if (elapsed >= 16) {
+            mLastInvalidateTimeMs = now;
+            mInvalidatePending = false;
+            removeCallbacks(mDelayedInvalidateRunnable);
+            invalidate();
+        } else if (!mInvalidatePending) {
+            mInvalidatePending = true;
+            postDelayed(mDelayedInvalidateRunnable, 16 - elapsed);
+        }
         if (mAccessibilityEnabled) setContentDescription(getText());
     }
+
+    private long mLastInvalidateTimeMs = 0;
+    private boolean mInvalidatePending = false;
+    private final Runnable mDelayedInvalidateRunnable = () -> {
+        mInvalidatePending = false;
+        mLastInvalidateTimeMs = android.os.SystemClock.uptimeMillis();
+        invalidate();
+    };
 
     /** This must be called by the hosting activity in {@link Activity#onContextMenuClosed(Menu)}
      * when context menu for the {@link TerminalView} is started by

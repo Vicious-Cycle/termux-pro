@@ -196,6 +196,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(this);
         Logger.logDebug(LOG_TAG, "onCreate");
         mIsOnResumeAfterOnCreate = true;
 
@@ -563,11 +564,45 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
 
 
+    private static long getDirectorySize(java.io.File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        if (!dir.isDirectory()) return dir.length();
+        long size = 0;
+        java.io.File[] files = dir.listFiles();
+        if (files != null) {
+            for (java.io.File file : files) {
+                size += getDirectorySize(file);
+            }
+        }
+        return size;
+    }
+
     private void setSettingsButtonView() {
         ImageButton settingsButton = findViewById(R.id.settings_button);
         settingsButton.setOnClickListener(v -> {
             ActivityUtils.startActivity(this, new Intent(this, SettingsActivity.class));
         });
+
+        View cleanStorageButton = findViewById(R.id.clean_storage_button);
+        if (cleanStorageButton != null) {
+            cleanStorageButton.setOnClickListener(v -> {
+                long aptCache = getDirectorySize(new java.io.File(TermuxConstants.TERMUX_PREFIX_DIR_PATH + "/var/cache/apt/archives"));
+                long homeCache = getDirectorySize(new java.io.File(TermuxConstants.TERMUX_HOME_DIR_PATH + "/.cache"));
+                double totalMb = (aptCache + homeCache) / (1024.0 * 1024.0);
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Storage Cleaner")
+                    .setMessage(String.format(java.util.Locale.US, "Cache size: %.2f MB\n\nRun apt-get clean, autoremove, and clear ~/.cache?", totalMb))
+                    .setPositiveButton("Clean", (dialog, which) -> {
+                        TerminalSession session = getCurrentSession();
+                        if (session != null) {
+                            session.write("apt-get clean && apt-get autoremove -y && rm -rf ~/.cache/*\n");
+                            getDrawer().closeDrawers();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            });
+        }
     }
 
     private void setNewSessionButtonView() {

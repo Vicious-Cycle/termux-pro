@@ -57,6 +57,13 @@
                         android:background="@null"
                         android:contentDescription="@string/action_open_settings"
                         app:tint="?attr/termuxActivityDrawerImageTint" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/clean_storage_button"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Clean Cache" />
                 </LinearLayout>
 
                 <ListView
@@ -66,6 +73,10 @@
                     android:layout_gravity="top"
                     android:layout_weight="1"
                     android:choiceMode="singleChoice"
+                    android:divider="@null"
+                    android:dividerHeight="6dp"
+                    android:padding="8dp"
+                    android:clipToPadding="false"
                     android:longClickable="true" />
 
                 <LinearLayout
